@@ -1,0 +1,9 @@
+---
+title: "homework 4"
+format: html
+editor: visual
+---
+
+## Week 4 Homework: Global Gender Inequality Index
+
+### Process Overview

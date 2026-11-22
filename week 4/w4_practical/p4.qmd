@@ -1,7 +1,0 @@
----
-title: "p4"
-format: html
-editor: visual
----
-
-## Practical 4
