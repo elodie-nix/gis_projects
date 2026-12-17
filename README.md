@@ -15,7 +15,9 @@ Contains practicals and homework assigned from class.
 - Week 3: loading and interpreting rasters, descriptive statistics
 - Week 4: using git and github, reproducible code, rmds
 - Week 5: making maps in r, crs, joining data, visualization techniques in r
+
   -*reading week*-
+  
 - Week 6: analyzing spatial patterns, data cleaning and manip, point pattern analysis methods, density-based spatial clustering
 - Week 7: spatial autocorrelation, weight matrix, interpreting spatial autocorr
 - Week 8: hypothesis testing, regressions in, spatially autocorrelated residuals
