@@ -1,0 +1,655 @@
+---
+title: 'student number: 26112034'
+output: pdf_document
+---
+
+## Originality declaration
+
+I, Elodie Nix, confirm that the work presented in this assessment is my own. Where information has been derived from other sources, I confirm that this has been indicated in the work.
+
+## Background Research
+
+Before the breakout of the COVID-19 pandemic, eviction rates were already falling across NYC's boroughs ([NYU Furman](https://www.furmancenter.org/soc-report/state-of-new-york-citys-housing-and-neighborhoods-in-2019/eviction-filings/)). This decline has been attributed to the Housing Stability and Tenant Protection Act (HSTPA), which went into effect in June of 2019, and the Right to Counsel Program ([Legal Aid Society](https://legalaidnyc.org/news/executed-evictions-nyc-falling-housing-reforms-right-to-counsel/)). The HSTPA strengthened tenant protections, including "against retaliatory evictions," unlawful evictions, giving tenants more time throughout eviction proceedings, and consideration for if eviction would "cause extreme hardship" to the tenant [(NYS HCR, 2020)](https://hcr.ny.gov/system/files/documents/2020/02/rent-regulation-hstpa-presentation.pdf "(NYS HCR, 2020)"). Additionally, Right to Counsel was passed in 2017, and rolled out by zip code before being implemented citywide by 2022 [(NYC Bar)](https://www.nycbar.org/in-the-news/first-in-the-nation-right-to-counsel-law-for-low-income-tenants-in-nyc-new-york-law-journal/). The effects of the new rent laws may be reflected in the drop in executed evictions: 1,598 in January 2020, compared with 2,060 in January 2019, a 25% decrease ([Legal Aid Society](https://legalaidnyc.org/?p=27083)).
+
+On March 16, 2020, state courts enacted eviction moratoriums that suspended evictions across the city, which extended through January 15, 2022 ([NYC.Gov)](https://www.nyc.gov/site/finance/sheriff-courts/sheriff-evictions.page). As a result, there were just 3,059 evictions in 2020, compared to nearly 17,000 in 2019 ([WNYC/Gothamist](https://edge-sever00.pages.dev/news/nyc-evictions-dropped-more-80-2020)).
+
+Following the lifting of the moratorium, executed eviction back to around 17,000 in 2025, marking the highest numbers since 2018 ([Gothamist](https://tollbit.gothamist.com/news/more-than-8k-nyc-renters-evicted-so-far-this-year-as-affordability-crisis-grows)).
+
+One of the two most common types of eviction cases are due to non-payment proceedings, which is when rent has not been paid ([NY Courts](https://www.nycourts.gov/node/56731)). Additionally, a city report found tenants in majority Black ZIP codes were more than three times as likely to be evicted as tenants in majority white ZIP codes ([NYC OCJ](https://a860-gpp.nyc.gov/downloads/x633f3041?locale=en)).
+
+With this in midn, the following report has been put together to analyze evictions across NYC during the 2019-2025 time period, with a focus on the data from 2020.
+
+*AI Declaration: After doing my own research, drafting notes, and doing a complete first draft of the write up, I asked Claude to review the text and identify areas where the writing could be made more concise. I then reviewed the suggestions and updated this section accordingly.*
+
+## Research Question
+
+The main research question explored is: **How were executed residential evictions distributed across NYC's community districts in 2020, how did the moratorium change them, and were they concentrated in the community districts with the most rent-burdened renter households (ACS data)?**
+
+The additional variable of rent-burdened households has been sourced from ACS 2015-2019 data, and the report will look at severely rent burdened households, which is defined as households spending more than 50% of their income on housing ([US Census](https://www.census.gov/newsroom/press-releases/2024/renter-households-cost-burdened-race.html)). The temporal analysis covers 2019–2025, so the effect of the moratorium in 2020 can be shown against a normal year (2019) and the recovery afterwards.
+
+Additional sub-questions that will be explored through the data are:
+
+1.  How did monthly executed residential evictions change in 2020 compared with 2019, and how did they recover after the moratorium?
+2.  Which community districts had the highest eviction rates per 1,000 renter households in 2020?
+3.  Were 2020 eviction rates higher in districts where a larger share of renter households pay 50% or more of their income on rent?
+
+## Hypothesis
+
+- H1: Most 2020 evictions occurred before 16 March 2020.
+- H2: 2020 eviction rates are unevenly distributed, with the highest rates concentrated in a small number of districts.
+- H3: 2020 eviction rates are positively associated with the share of severely rent-burdened renter households
+- Null/H0: eviction rates do not differ by rent-burden group.
+
+## Evaluation of Research Datasets
+
+### Evictions (NYC Department of Investigation)
+
+The evictions dataset records every eviction executed by a city marshal, with an address, coordinates, executed date and other variables.
+
+Weaknesses:
+
+- It records executed evictions only. Filings, tenants who leave before the marshal arrives and informal evictions are not captured, so it undercounts displacement.
+- Some records lack coordinates. 8,058 of 125,248 residential records (6.4%) across all years had no latitude/longitude and were excluded from the spatial analysis.
+- Records mix legal possessions, evictions and ejectments. All were kept, as each is a court-ordered removal from a home. Legal possession differs only in that the tenant's belongings remain with the landlord, which is the landlord's choice ([NYC DOI)](https://www.nyc.gov/site/doi/offices/marshals-and-evictions-faq.page).
+
+### **Community Districts (NYC Planning, 20D)**
+
+I chose the 20D release as it matches the study year (the D version is the last one released for 2020). Twelve joint interest areas (parks, airports and other public assets with no resident population) were removed, leaving 59 districts.
+
+## Additional Data
+
+#### American Community Survey (ACS) 2015–2019
+
+American Community Survey (ACS) 2015–2019 5-year estimates at census tract level were retrieved using the tidycensus package. This period ends just before the 2020 study window and avoids pandemic-era data collection problems ([CEnsus.gov](https://www.census.gov/newsroom/blogs/random-samplings/2021/10/pandemic-impact-on-2020-acs-1-year-data.html)) Two tables were used: B25003 (Tenure), which gives renter-occupied households and serves as the denominator for eviction rates, and B25070 (Gross rent as a percentage of household income), which was used to calculate the share of renter households paying 50% or more of their income on rent.
+
+Census tract boundaries (TIGER/Line 2019) were filtered to the five NYC counties. These match the ACS 2015–2019 geography, and were used to aggregate the ACS estimates to community districts.
+
+Several other datasets were considered but excluded given the time available. Race of householder by tenure (B25003B/I), homeless shelter entries, and eviction filings and claim amounts from Eviction Lab were considered but not used for a variety of reasons including time constraints and weak/indirect links.
+
+## Data Wrangling Plan
+
+(some of this was updated afterwards to reflect how I actually carried it out (eg I had initially directly downloaded ACS tables from census.gov, but then learned of tidycensus package once I was trying to read in and clean the ACS tables).
+
+### Evictions
+
+- Standardize column names with \`clean_names()\`, parse the executed date and add year and month columns for temporal analysis.
+
+- Keep residential records only, as the study concerns households; commercial evictions have different drivers.
+
+- Keep evictions, legal possessions and ejectments.
+
+- Drop records with no coordinates from the spatial analysis and report how many were removed. These records are kept for the monthly time series, which does not need locations.
+
+- Do not remove duplicate points: several evictions at one address are separate events.
+
+### Community Districts
+
+- Remove the 12 joint interest areas (parks, airports and other public assets), which have no resident population, leaving 59 districts.
+
+### ACS
+
+- Retrieve tract-level estimates with \`tidycensus\`
+
+- Use counts and then calculate % after aggregation.
+
+- Before joining, check that GEOIDs are unique in both tables; after joining, check for missing values.
+
+## Plan for Spatial Analysis
+
+Note: after completing the analysis, I have returned to this section, updating where methods changed during the coding/analysis process.
+
+- CRS: all layers projected to EPSG:2263 (NAD83 / New York Long Island), the standard CRS for NYC
+
+- Points in polygons: 2020 evictions counted per community district with st_intersects().
+
+- Tracts to districts: each tract assigned to the district it overlaps most (st_join, largest = TRUE), then counts summed by district. Centroids were tried first, but didnt' realize that coastal tracts include water, so many fell outside district boundaries. (See section for why this method was chosen)
+
+- Normalization: evictions per 1,000 renter households, because raw counts mostly reflect where renters live.
+
+- Rent burden: scatter plot of eviction rate against the share of severely rent-burdened renters, coloured by borough and sized by renter households, plus a correlation coefficient. (see section for why this was chosen after considering other methods)
+
+- Maps: choropleths with quantile breaks (classInt).
+
+## Constraints & Limitations
+
+- Temporal: 2020 has only about 10 weeks of normal activity, so the map is a snapshot of early 2020.
+
+- Outcome: executed evictions undercount displacement, since filings, informal evictions and tenants who leave early are missing.
+
+- Ecological fallacy: district-level patterns don’t show which households were evicted.
+
+- MAUP: results depend on using community districts; tracts could show a different pattern.
+
+- ACS uncertainty: margins of error grow when tracts are summed, and boundary-crossing tracts are counted in one district only.
+
+- No causal claims: Right to Counsel coverage, rent regulation and housing stock vary by district and may explain part of the pattern.
+
+## Planned Outputs
+
+1.  Line Chart: monthly residential evictions 2019–2025, dashed lines at 16 Mar 2020, 15 Jan 2022, 20 Apr 2024
+2.  Map and Top 10 Table: 2020 eviction rate per 1,000 renter hh
+3.  Map and Top 10 Table: share of renter households paying 50%+ of income on rent
+4.  Scatter plot and correlation: eviction rate vs severe rent burden
+
+AI Statement: for the above sections, I used GenAI at the very end to help expendite the cleaning up of grammar/polishing sentence structure flow. This was the prompt I used for Claude: "keeping in mind UCL's genai level 2 guidance, help me polish this section to be more concise and clear: [pasted text]." I then went through and made updates to the text.
+
+# Process & General Workflow Plan
+
+1.  Look at data in QGIS
+2.  set up & load packages
+3.  read in data – evictions csv, CDs, tract boundaries, ACS data
+4.  Clean attributes, project to ESPG 2263
+5.  Join ACS estimates to tracts – check dupes + NAs
+6.  aggregate tracts → CDs, calculate pct_burden50
+7.  count 2020 evictions per CD, calculate rates
+8.  group CDs by rent burden, build summary table
+9.  Produce: monthly chart, maps, tables, scatterplot
+10. Interpret Results
+11. reflection
+12. data sources, knit & push
+
+# Analysis
+
+For almost all of the code, I referred back to practicals and homework assignments to copy and paste and update for this specific project/data sets. Over reading week, I created [this spreadsheet of packages/functions](https://docs.google.com/spreadsheets/d/1edIa3PAevF_h8_W8lKwZEEZVvR5nNZIB5y3zCiTuwvA/edit?usp=sharing) that has example code lines (pulled from the practicals and homework) that I used as reference throughout. For almost every chunk, I had to Google *a lot* to figure out how to do/write code based on what I wanted to do. I spent a lot of time on stackoverflow, reddit, and r documentation websites, but I also looked at google gemini's response. I also referenced the Quantitative Methods practicals and lectures for the regression bits at the end.
+
+```{r}
+# load packages 
+library(tidyverse)
+library(dplyr)
+library(sf)
+library(readr) #read csv 
+library(janitor) #clean 
+# READ IN DATA
+
+# read in eviction data
+evictions_all <- read_csv("data/Evictions_20261116.csv") %>%
+  clean_names() %>%
+  filter(residential_commercial == "Residential") %>% #drop commercial
+  mutate(executed_date = mdy(executed_date), #clean up date format
+         year = year(executed_date),
+         month = floor_date(executed_date, "month")) %>%
+  dplyr::select(year, month, executed_date, eviction_address, eviction_apartment_number, borough, eviction_postcode, ejectment, eviction_legal_possession, latitude, longitude, community_board) 
+
+evictions_all %>%
+  filter(year == 2020) %>%
+  summarise(total = n(),
+            missing_coords = sum(is.na(latitude) | is.na(longitude)),
+            pct_missing = round(100 * missing_coords / total, 1)) 
+
+evictions <- evictions_all %>%
+  drop_na(latitude, longitude, executed_date) %>% # drop missing
+  st_as_sf(., coords = c("longitude", "latitude"), crs = 4326) %>%
+  st_transform(., 2263)
+
+#read in community districts spatial data
+cd <- st_read("data/nycd_20d/nycd.shp") %>%
+  clean_names() %>%
+  st_transform(.,2263)
+
+## clean by removing jia (from the data source website: there are 12 JIAs that represent "major public assets" like parks, airports, waterways, etc & "they are not contained  within the boundaries of any community district")
+jia <- c(26, 27, 28, 55, 56, 64, 80, 81, 82, 83, 84, 95)
+cd <- cd %>%
+  filter(!(boro_cd %% 100) %in% jia)
+
+# read in ny tract spatial data, filtering for counties in NYC 
+nyc_tract <- st_read("data/tl_2019_36_tract/tl_2019_36_tract.shp") %>%
+  filter(COUNTYFP %in% c("005", "047", "061", "081", "085"))  %>%
+  clean_names() %>%
+  st_transform(., 2263) %>%
+  dplyr::select(-statefp, -mtfcc, -funcstat)
+
+#read in acs tenure data and acs rent burden 
+library(tidycensus) #I initially downloaded the acs tables directly from the us census website, but when I read them in, the tables were in reverse (eg the columns names were the census tracts and there were only three rows (total, renters, owners)). I asked Claude about pivoting data columns (instructing Claude about the Level 2 GenAi limitations), and Claude pointed me to get_acs/tidy census package. I created a census api key to be able to use it. sources that helped: https://walker-data.com/tidycensus/articles/basic-usage.html, https://tufts-pol.medium.com/working-with-census-data-in-r-using-tidycensus-an-introduction-fe2a5da85926 
+
+acs_tenure_rb <- get_acs(geography = "tract",
+                         variables = c(total_hh = "B25003_001",
+                                       owner_hh = "B25003_002",
+                                       renter_hh = "B25003_003",
+                                       rb_total = "B25070_001",
+                                       rb_30_35 = "B25070_007",
+                                       rb_35_40 = "B25070_008",
+                                       rb_40_50 = "B25070_009",
+                                       rb_50plus = "B25070_010",
+                                       rb_notcomputed = "B25070_011"),
+                         state = "NY",
+                         county = c("005", "047", "061", "081", "085"),
+                         year = 2019,
+                         survey = "acs5",
+                         output = "wide") %>% #wide keeps both estimate (E) and margin of error columns (M)
+  mutate(rb_valid = rb_totalE - rb_notcomputedE) %>%
+  # sum estimtaes of 30-49.9% to get rent burden
+  mutate(rb_30_50E = rb_30_35E + rb_35_40E + rb_40_50E) %>%
+  clean_names()
+
+```
+
+```{r}
+# checking evictions dropped by na
+nrow(evictions) 
+# 125248 before dropping NA 
+# 117190 after dropping NA 
+
+```
+
+```{r}
+#checking names of variables from acs
+v19 <- load_variables(2019, "acs5")
+v19 %>%
+  filter(str_detect(name, "B25070|B25003_00"))
+
+```
+
+## Joining Data
+
+```{r}
+#join acs data to tracts 
+
+#check to make sure id is unique in both 
+nyc_tract %>%
+  count(geoid) %>%
+  filter(n>1)
+
+acs_tenure_rb %>%
+  count(geoid) %>%
+  filter(n>1)
+
+# left join: keep sf object on left to keep it spatial, left keeps every tract in shp and adds columns to it; then clean up keeping only columns that i need
+acs_tract <- nyc_tract %>%
+  left_join(acs_tenure_rb, by = "geoid") %>%
+  dplyr::select(-tractce, -name.x, -name.y, -aland, -awater, -intptlat, -intptlon)
+```
+
+## Data Analysis: Monthly Residential Evictions
+
+1.  How did monthly executed residential evictions change in 2020 compared with 2019, and how did they recover after the moratorium?
+
+```{r}
+#create df that has # of evictions by month from 2019 - 2025 
+## not including 2026 bc not complete yearly data & mainly looking up to when Right to Counsel citywid & Good Cause Eviction went into effect(April 2024)
+library(ggplot2)
+library(plotly)
+
+monthly <- evictions_all %>%
+  filter(year %in% 2019:2025, !is.na(executed_date)) %>%
+  count(month) %>%
+  complete(month = seq(as.Date("2019-01-01"), as.Date("2025-12-01"), by = "month"),
+           fill = list(n = 0))
+```
+
+```{r}
+#setting up tibble w the key policy dates 
+policy_dates <- tibble(
+  date = as.Date(c("2019-06-14", "2020-03-16", "2022-01-15", "2024-04-20")), 
+  label = c("HSTPA","Courts Suspend Evictions", "Moratorium Ends", "Good Cause Eviction")
+)
+```
+
+```{r, dev = "ragg_png", dpi = 300}
+# i was having errors knitting to pdf and after struggling to find solutions on google, i asked claude, which let me know that i needed to update chunks with ragg  
+#plot graph -- using code from practicals
+# found shadowtext from (trying to get equivalent of the white halo effect from QGIS/Arc): https://rfortherestofus.com/2024/05/shadowtext-ggplot and https://stackoverflow.com/questions/70529987/outlined-letters-in-text-ggplot2-538-style 
+
+library(shadowtext)
+evictions_chart <- ggplot(monthly, aes(x = month, y = n)) +
+  geom_line(colour = "grey20", linewidth = 0.7) +
+  geom_vline(data = policy_dates, aes(xintercept = date),
+             colour = "firebrick", 
+             linetype = "dashed", 
+             linewidth = 0.6) +
+  geom_shadowtext(
+    data = policy_dates, 
+    aes(x = date, y = Inf, label = label),
+    angle = 90, 
+    vjust = .5, 
+    hjust = 1.0, 
+    size = 3, 
+    colour = "firebrick", 
+    bg.color = alpha("white", 0.7),
+    bg.r = 0.25,
+    family = "Questrial") +
+  scale_x_date(date_breaks = "1 year", date_labels = "%Y") +
+  labs(title = "Monthly executed residential evictions, NYC, 2019–2025",
+       x = NULL,
+       y = "Executed Evictions",
+       caption = "Data: NYC Department of Investigation, Evictions (NYC Open Data)") +
+  theme_classic(base_family = "Questrial") +
+  theme(plot.title = element_text(hjust = 0),
+        plot.title.position = "plot",
+        plot.caption = element_text(Face = "italic", size = 8, color = "grey40"))
+
+plot(evictions_chart)
+```
+
+```{r}
+#calculate the % of evictions in 2020 that occurred before moratorium
+evictions_all %>%
+  filter(year == 2020) %>%
+  summarise(total = n(),
+            before_16mar = sum(executed_date < as.Date("2020-03-16"), na.rm = TRUE),
+            pct_before = round(100 * before_16mar / total, 1))
+
+# how many evictions in 2019? & 2020?
+evictions_all %>%
+  filter(year %in% 2019:2020) %>%
+  count(year)
+```
+
+## Eviction Rates per 1,000 Renter Households in 2020
+
+Q: Which community districts had the highest eviction rates per 1,000 renter households in 2020?
+
+```{r}
+#PREP TABLES AND DATA 
+
+# step 1: aggregate acs tract data into community districts
+## sum counts by district that each tract overlaps the most 
+tract_cd <- acs_tract %>%
+  st_join(dplyr::select(cd, boro_cd), largest = TRUE)
+### i prevously used st_centroid, but many of the tracts did not get placed within a CD because the tigerline tracts include the water around them. after some googling, checking that all the geometries were valid, crs were the same, etc i landed on using the largest overlap method
+
+cd_acs <- tract_cd %>% #created table w one row per cd-- has the acs counts added from all the tracts assigned to each district
+  st_drop_geometry() %>%
+  filter(!is.na(boro_cd)) %>%
+  group_by(boro_cd) %>%
+  summarise(renter_hh = sum(renter_hh_e, na.rm = TRUE),
+            rb_valid = sum(rb_valid, na.rm = TRUE),
+            rb_50plus = sum(rb_50plus_e, na.rm = TRUE),
+            rb_30_50 = sum(rb_30_50e, na.rm = TRUE))
+
+#step 2: join sums to cd shapes
+## add columns calculating percents
+cd_joined <- cd %>% #creating object w the cd shape and renter data
+  left_join(cd_acs, by = "boro_cd") %>%
+  mutate(pct_burden50 = 100 * rb_50plus / rb_valid,
+         pct_burden30_50 = 100 * rb_30_50 / rb_valid)
+
+# step 3: check -- result: looks good! 
+nrow(cd_joined)
+sum(cd_joined$renter_hh)
+sum(acs_tract$renter_hh_e, na.rm = TRUE)
+
+# step 4: filter to 2020 evictions
+ev_2020 <- evictions %>%
+  filter(year==2020)
+
+#points into polygons
+cd_rates <- cd_joined %>%
+  mutate(n_2020 = lengths(st_intersects(., ev_2020))) #n_2020 is # of executed res evictions in each cd in 2020 ## the st_intersects is counting the 2020 evic points that fall within the cd boundary 
+
+#step 5: create the rates per 1,000 households
+## code for case_when from practical and https://www.learn-r.org/dplyr-tutorial/case-when/ 
+cd_rates <- cd_rates %>%
+  mutate(rate_2020 = 1000 * n_2020 / renter_hh,
+         borough = case_when(boro_cd %/% 100 == 1 ~ "Manhattan",
+                             boro_cd %/% 100 == 2 ~ "Bronx",
+                             boro_cd %/% 100 == 3 ~ "Brooklyn",
+                             boro_cd %/% 100 == 4 ~ "Queens",
+                             boro_cd %/% 100 == 5 ~ "Staten Island"),
+         cd_label = paste(borough, boro_cd %% 100))
+```
+
+```{r, dev = "ragg_png", dpi = 300}
+# MAP: EVICTIONS PER 1000 RENTER HOUSEHOLDS BY CD, 2020
+library(classInt)
+library(tmap)
+
+# SUMMARY STATS
+cd_rates %>%
+  st_drop_geometry() %>%
+  summarise(mean = mean(rate_2020), median = median(rate_2020),
+            min = min(rate_2020), max = max(rate_2020))
+
+# what are the 10 cds with the highest 2020 eviction rates?
+## code source - practical 5 
+top10 <- cd_rates %>%
+  st_drop_geometry() %>%
+  arrange(desc(rate_2020)) %>%
+  slice_head(n = 10) %>%
+  dplyr::select(cd_label, n_2020, renter_hh, rate_2020) %>%
+  mutate(rate_2020 = round(rate_2020, 2))
+
+
+# plotting 
+ggplot(cd_rates, aes(x = rate_2020)) +
+  geom_histogram(bins = 15, colour = "white") +
+  labs(x = "Evictions per 1,000 renter households (2020)", y = "Districts") +
+  theme_classic(base_family = "Questrial")
+
+# class breaks for maps -- practical 5
+breaks_2020 <- cd_rates %>%
+  st_drop_geometry() %>%
+  pull(rate_2020) %>%                                  
+  classIntervals(., n = 5, style = "quantile")
+# using quantile bc the histogram shows data skewed right & i want to show rank like which districts rank highest 
+breaks_2020$brks                                      
+# use in tm_scale_intervals(breaks = breaks1$brks)
+
+# creating the map (argument info from rdocumentation)
+rate_map <- tm_shape(cd_rates) +
+  tm_polygons(fill = "rate_2020",
+              col = "grey80", lwd = 0.5,
+              fill.scale = tm_scale_intervals(
+                values = "brewer.or_rd",
+                style = "fixed",
+                breaks = breaks_2020$brks),
+              fill.legend = tm_legend(
+                title = "Evictions per 1,000\nrenter households",
+                title.size = 0.8,
+                text.size = 0.6,
+                frame = FALSE,
+                position = tm_pos_out("right", "center"))) +
+  tm_title("Executed residential evictions per 1,000 renter households, 2020",
+           size = 0.8,
+           position = tm_pos_out("center", "top")) +
+  tm_credits("Data: NYC DOI Evictions; ACS 2015–2019 5-year (B25003)", 
+             size = 0.5, 
+             position = tm_pos_out("center", "top")) +
+  tm_compass(color.dark = "grey30",
+             text.color = "grey30",
+             text.size = 0.4,
+             position = tm_pos_out("right", "center")) +
+  tm_scalebar(
+              color.dark = "grey30",
+              text.color = "grey30",
+              position = tm_pos_out("right", "center")) +
+  tm_layout(text.fontfamily = "Questrial", 
+            frame = FALSE, 
+            component.autoscale = FALSE)
+
+rate_map
+
+```
+
+```{r, dev = "ragg_png", dpi = 300}
+# MAP: SHARE OF RENT BURDEN VS SEVERELY RENT BURDENED BY CD, 2015-2019 
+## copy and pasted map code from chunk above-- sources carry over
+library(classInt)
+library(tmap)
+
+# SUMMARY STATS
+cd_rates %>%
+  st_drop_geometry() %>%
+  summarise(mean = mean(pct_burden50), median = median(pct_burden50),
+            min = min(pct_burden50), max = max(pct_burden50))
+
+# what are the 10 cds with the highest share of severely rent burdened households?
+top10_rentbur <- cd_rates %>%
+  st_drop_geometry() %>%
+  arrange(desc(pct_burden50)) %>%
+  slice_head(n = 10) %>%
+  dplyr::select(cd_label, renter_hh, rb_50plus, pct_burden50) %>%
+  mutate(pct_burden50 = round(pct_burden50, 1))
+
+
+# plotting 
+ggplot(cd_rates, aes(x = pct_burden50)) +
+  geom_histogram(bins = 15, colour = "white") +
+  labs(x = "Percent of renter households paying 50%+ of income on rent (ACS 2015–2019", y = "Districts") +
+  theme_classic(base_family = "Questrial")
+
+# class breaks for maps -- practical 5
+breaks_rentbur <- cd_rates %>%
+  st_drop_geometry() %>%
+  pull(pct_burden50) %>%                                  
+  classIntervals(., n = 5, style = "quantile")
+# using quantile bc the histogram shows data skewed right & i want to show rank like which districts rank highest & matches eviction map
+breaks_rentbur$brks                                      
+# use in tm_scale_intervals(breaks = breaks1$brks)
+
+
+rentbur_map <- tm_shape(cd_rates) +
+  tm_polygons(fill = "pct_burden50",
+              col = "grey80", lwd = 0.5,
+              fill.scale = tm_scale_intervals(
+                values = "brewer.pu_bu",
+                style = "fixed",
+                breaks = breaks_rentbur$brks),
+              fill.legend = tm_legend(
+                title = "Severely rent-burdened\nrenter households (%)",
+                title.size = 0.8,
+                text.size = 0.6,
+                frame = FALSE,
+                position = tm_pos_out("right", "center"))) +
+  tm_title("Share of renter households paying 50%+ of income on rent, ACS 2015–2019",
+           size = 0.8,
+           position = tm_pos_out("center", "top")) +
+  tm_credits("Data: ACS 2015–2019 5-year (B25070)", 
+             size = 0.5, 
+             position = tm_pos_out("center", "top")) +
+  tm_compass(color.dark = "grey30",
+             text.color = "grey30",
+             text.size = 0.4,
+             position = tm_pos_out("right", "center")) +
+  tm_scalebar(
+    color.dark = "grey30",
+    text.color = "grey30",
+    position = tm_pos_out("right", "center")) +
+  tm_layout(text.fontfamily = "Questrial", 
+            frame = FALSE, 
+            component.autoscale = FALSE)
+
+rentbur_map
+```
+
+## 2020 Eviction Rates by Severe Rent-Burden
+
+Are evictions more common in places where rent was hardest to afford?
+
+```{r, dev = "ragg_png", dpi = 300}
+# SCATTERPLOT: RENT BURDEN AND EVIC RATES, COLOR BY BOROUGH
+# i originally was going to create groups for low, medium, high for % of rent burdened hh and do a histogram/barchart, but realized that then meant I was going to have make a lot of decisions about what gets classified as low/medium/high, and it took away a lot of the granular detail/context, so decided to do a scatterplot instead
+
+# after running it the first time, i went back and added scale size to take into consideration the # of rental households bc there were a few outlier points that i wanted more context for 
+## https://ggplot2.tidyverse.org/reference/scale_size.html 
+
+burden_scatter <- cd_rates %>%
+st_drop_geometry() %>%
+  ggplot(aes(x = pct_burden50, y = rate_2020)) +
+  geom_point(aes(colour = borough, size = renter_hh), alpha = 0.7) +
+  scale_size(
+    range = c(1, 6), 
+    labels = scales::comma, 
+    name = "Renter households") +
+  stat_smooth( #https://www.rdocumentation.org/packages/ggplot2/versions/0.9.0/topics/stat_smooth
+    method = "loess", #lm would give me a straight line, but loess feels more honest (?) bc it shows the true curve of the data while still keeping the relationship between vriables clear
+    se = FALSE, 
+    colour = "grey30", 
+    linewidth = 0.7, 
+    linetype = "dashed") +
+  labs(title = "Eviction rate vs severe rent burden by community district",
+       x = "% of renter households paying 50%+ of income on rent (ACS 2015–2019)",
+       y = "Evictions per 1,000 renter households (2020)",
+       colour = "Borough",
+       caption = "Data: NYC DOI Evictions; ACS 2015–2019 5-year (B25003, B25070)") +
+  theme_classic(base_family = "Questrial") +
+  theme(plot.title = element_text(hjust = 0),
+        plot.title.position = "plot",
+        plot.caption = element_text(face = "italic", size = 8, colour = "grey40"))
+
+burden_scatter
+
+# correlation coeff -- took inspiration from the quant methods class and wanted to have a concrete # to support the scatterplot, so looked up how to create correlation coeff. I looked up how to do this on google and stackoverflow led me to the cor() function. Later i saw that we cover this in Practical 8 using the corrr package
+
+## result = 0.5376098 
+### districts with more severely rent-burdened renters tend to have higher eviction rates 
+# https://stackoverflow.com/questions/70494677/how-do-i-display-a-correlation-coefficient-in-a-scatterplot 
+# https://statsandr.com/blog/correlation-coefficient-and-correlation-test-in-r/ 
+# https://stackoverflow.com/questions/18892051/complete-obs-of-cor-function 
+# https://www.rdocumentation.org/packages/stats/versions/3.6.2/topics/cor
+
+cor_coeff <- cor(cd_rates$pct_burden50, cd_rates$rate_2020, use = "complete.obs")
+rsq <- (cor_coeff * cor_coeff)
+
+## https://www.khanacademy.org/math/statistics-probability/describing-relationships-quantitative-data/scatterplots-and-correlation/a/correlation-coefficient-review 
+# rsq = 0.2890 -- aka rent burden accounts for 29% of the differences in eviction rates between districts ---> other factors need to be considered! (for write up)
+```
+
+# Reflection on the Results
+
+About 6.7% of eviction records were missing latitude/longitude. I left these out of the spatial analysis but kept them in the monthly time series, which doesn’t need locations.
+
+### Monthly Residential Evictions:
+
+##### How did monthly executed residential evictions change in 2020 compared with 2019, and how did they recover after the moratorium?
+
+Executed evictions fell from 17,034 in 2019 to 3,064 in 2020. 99.7% (3,055) of the 2020 evictions took place before the moratorium began on 16 March.
+
+The graph showing "Monthly executed residential evictions, NYC, 2019-2025," visualizes monthly counts against key policies: the HSTPA, eviction moratorium, ending of the moratorium, and the 2024 Good Cause Eviction law.
+
+When reviewing the final graph, I was interested in the sharp drop off at the end of 2025. The monthly data shows a similar drop of roughly 500 evictions at the end of 2024. Based off a quick Google search, it looks like there is a proposed bill ([Winter Moratorium on Evictions Act](https://legislation.nysenate.gov/pdf/bills/2025/S9090)) that would pause evictions during winter months (November to April). It hasn’t passed, so it can’t explain the dip, but it raises a question of how the annual curve would change if it did. It would still be worth testing whether it relates to NYC’s heat season, which runs from 1 October to 31 May and requires landlords to provide heat when outdoor temperatures fall below 55°F [(NYC.gov)](https://www.nyc.gov/site/mayorspeu/resources/heat-season-resources.page).
+
+### Eviction Rates per 1,000 Renter Households in 2020
+
+##### Which community districts had the highest eviction rates per 1,000 renter households in 2020?
+
+Rates ranged from 0.29 to 3.75 per 1,000 renter households, so the highest district’s rate is about 13 times the lowest. The distribution is right-skewed (mean 1.42, median 1.04), with most districts at or below one eviction per 1,000 renters. Because of the skew, I used quantile breaks. Each class holds roughly a fifth of districts, so the map shows relative rank.
+
+The highest quintile clusters in the West and South Bronx, central and eastern Brooklyn, and SE Queens. The lowest rates are in Manhattan, western Queens, NW Brooklyn and mid-Staten Island. I didn’t have time to add ACS income and race/ethnicity data. From what I know of NYC, though, the map suggests a core–periphery split: lower rates in higher-income central areas, and higher rates in outer-borough districts with large Black and Latino populations.
+
+#### Which community districts had the highest share of severely rent burdened (50% or more of income spent on rent) households?
+
+In 2020, the share of severely rent-burdened renter households ranges from 15.9% to 41.6% across the 59 districts. Out of the top ten most burdened districts, 5 were in the Bronx, 3 in Brooklyn, and 2 in Queens. The district with the highest percentage of rent burdened households was Brooklyn 12 (Borough Park).
+
+#### Are evictions more common in places where rent was hardest to afford?
+
+Non-payment of rent is the most common type of eviction case. Households spending half their income on rent have the least room to absorb a financial shock, so I looked at how the two relate. The scatterplot plots each community district’s share of severely burdened renters against its 2020 eviction rate. Points are colored by borough to reflect the clustering seen in the maps.
+
+Districts with more severely burdened renters tended to have higher eviction rates (r = 0.54). Rent burden explains only about 29% of the variation between districts (r² = 0.29), so other factors need investigating. Even so, the scatterplot helps show where prevention efforts could be focused.
+
+This is an association at district level. It doesn’t show that rent burden causes evictions, or that burdened households are the ones being evicted.
+
+#### Things I'd do with more time
+
+1.  Map Design Updates
+    1.  Add in NY State shp as grey background so NYC doesn't look like it's floating in the abyss
+    2.  Color JIA polygons
+2.  Data Additions:
+    1.  explore Race/Ethnicity and Income data from ACS
+
+#### Personal Reflection on Time Taken to Complete
+
+The practice exam took me roughly 8.5 hours, and I think I spent too much time playing around with the design and visualization of the maps/scatterplot/graphs. I also got a little lost when trying to figure out how to summarize/aggregate the census tract data into the community districts boundaries, and using the largest share over st_centroid took longer than expected. At the start I underestimated how long it would take, and went down the rabbit hole of several other data sets that I didn't end up using.
+
+*AI Statement: After writing the “Reflection on the Results” section myself, I asked Claude to edit it for concision and clarity. It suggested changes to wording and structure, and flagged possible inconsistencies, such as a mismatch in the 2020 eviction total and an incorrect policy acronym. I checked every suggestion against my own data and analysis before accepting or rejecting it.*
+
+# Data Sources
+
+- Data sources and references relating to background research and code have been linked throughout where applicable.
+
+### Data-set Sources:
+
+#### Provided:
+
+New York City Department of City Planning. (2020). *Community districts* (Version 20D) [Data set]. <https://www.nyc.gov/content/planning/pages/resources/datasets/community-districts>
+
+New York City Department of Investigation. (n.d.). *Evictions* [Data set]. NYC Open Data. <https://data.cityofnewyork.us/City-Government/Evictions/6z8x-wfk4/about_data>
+
+#### Not Provided:
+
+- Note: these were originally downloaded from the links included below, but then revised my workflow to use tidycensus package instead.
+
+U.S. Census Bureau. (2019). *2019 TIGER/Line shapefiles: Census tracts* [Data set]. <https://www.census.gov/cgi-bin/geo/shapefiles/>
+
+U.S. Census Bureau. (2020a). *Gross rent as a percentage of household income in the past 12 months* (American Community Survey 2015–2019 5-Year Estimates, Table B25070) [Data set]. <https://data.census.gov/table/ACSDT5Y2019.B25070?q=B25070&g=050XX00US36061$1400000>
+
+U.S. Census Bureau. (2020b). *Tenure* (American Community Survey 2015–2019 5-Year Estimates, Table B25003) [Data set]. <https://data.census.gov/table/ACSDT5Y2019.B25003?q=B25003:+Tenure&g=050XX00US36061$1400000>
